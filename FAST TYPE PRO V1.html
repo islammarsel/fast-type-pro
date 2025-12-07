@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hızlı Yazma Testi - Pro V1</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #0d1117; 
+            --container-bg: #161b22;
+            --text-color: #c9d1d9;
+            --accent-color: #58a6ff; 
+            --correct-color: #3fb950; 
+            --incorrect-color: #f85149; 
+            --record-color: #e3b341;
+            --sub-text: #6e7681;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 35px;
+            background: var(--container-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid #30363d;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .wrapper {
+            position: relative;
+        }
+
+        .input-field {
+            opacity: 0;
+            z-index: -999;
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .typing-box {
+            background: #0d1117;
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 2px solid #30363d;
+            margin-bottom: 25px;
+            height: 120px;
+            overflow: hidden; 
+            position: relative;
+            cursor: text;
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-text {
+            position: absolute;
+            top: 15px;
+            left: 25px;
+            right: 25px;
+            transition: top 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .typing-text p {
+            font-size: 26px;
+            text-align: left;
+            letter-spacing: 1.5px;
+            line-height: 50px;
+            margin: 0;
+            color: var(--sub-text);
+            word-break: keep-all;
+        }
+
+        .typing-text p span {
+            position: relative;
+        }
+
+        .typing-text p span.correct {
+            color: var(--correct-color); 
+        }
+
+        .typing-text p span.incorrect {
+            color: var(--incorrect-color);
+        }
+
+        .typing-text p span.active::before {
+            content: "";
+            position: absolute;
+            left: -2px;
+            top: 8px;
+            height: 34px;
+            width: 3px;
+            background: var(--accent-color);
+            border-radius: 2px;
+            animation: blink 1s infinite ease-in-out;
+            opacity: 1;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: #21262d;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .stat-box span {
+            font-size: 12px;
+            color: var(--sub-text);
+            text-transform: uppercase;
+        }
+
+        .stat-box p {
+            margin: 5px 0 0 0;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        .stat-box.mistake p { color: var(--incorrect-color); }
+        .stat-box.wpm p { color: var(--correct-color); }
+        
+        .stat-box.record {
+            border-color: var(--record-color);
+            background: rgba(227, 179, 65, 0.05);
+        }
+        .stat-box.record span { color: var(--record-color); opacity: 0.8; }
+        .stat-box.record p { color: var(--record-color); }
+
+        .btn-restart {
+            padding: 12px 30px;
+            border: none;
+            outline: none;
+            background: var(--accent-color);
+            color: #0d1117;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-restart:hover {
+            background: #79c0ff;
+            transform: translateY(-2px);
+        }
+
+        /* --- FOOTER ALANI --- */
+        .footer-info {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--sub-text);
+            font-size: 14px;
+        }
+
+        .footer-info a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-info a:hover {
+            color: #79c0ff;
+            text-decoration: underline;
+        }
+
+        .version-badge {
+            background: #21262d;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            font-size: 12px;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>⚡ Fast Type Pro</h2>
+        <div class="wrapper">
+            <input type="text" class="input-field" autocomplete="off">
+            <div class="typing-box" onclick="focusInput()">
+                <div class="typing-text">
+                    <p id="paragraph"></p>
+                </div>
+            </div>
+            <div class="content">
+                <div class="stats-container">
+                    <div class="stat-box time">
+                        <span>Süre</span>
+                        <p id="timeLeft">60</p>
+                    </div>
+                    <div class="stat-box mistake">
+                        <span>Hata</span>
+                        <p id="mistakes">0</p>
+                    </div>
+                    <div class="stat-box wpm">
+                        <span>Hız (WPM)</span>
+                        <p id="wpm">0</p>
+                    </div>
+                    <div class="stat-box record">
+                        <span>En İyi</span>
+                        <p id="maxWpm">0</p>
+                    </div>
+                </div>
+                <button class="btn-restart" onclick="loadParagraph()">Yenile (Tab)</button>
+            </div>
+            
+            <!-- FOOTER KISMI -->
+            <div class="footer-info">
+                <a href="https://github.com/islammarsel" target="_blank">
+                    <!-- GitHub İkonu (SVG) -->
+                    <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+                    </svg>
+                    github.com/islammarsel
+                </a>
+                <span class="version-badge">v1.0</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const typingText = document.querySelector(".typing-text p");
+        const typingTextDiv = document.querySelector(".typing-text");
+        const inpField = document.querySelector(".wrapper .input-field");
+        const timeTag = document.querySelector("#timeLeft");
+        const mistakeTag = document.querySelector("#mistakes");
+        const wpmTag = document.querySelector("#wpm");
+        const maxWpmTag = document.querySelector("#maxWpm");
+
+        let timer,
+            maxTime = 60,
+            timeLeft = maxTime,
+            charIndex = 0,
+            mistakes = 0,
+            isTyping = false;
+
+        const wordPool = [
+            "elma", "armut", "kelime", "bilgisayar", "masa", "kalem", "defter", "kitap", "okul", "sokak",
+            "araba", "gemi", "uçak", "yol", "köprü", "deniz", "güneş", "ay", "yıldız", "uzay",
+            "insan", "çocuk", "bebek", "anne", "baba", "kardeş", "arkadaş", "sevgi", "mutluluk", "hüzün",
+            "mavi", "yeşil", "kırmızı", "sarı", "beyaz", "siyah", "mor", "turuncu", "gri", "kahve",
+            "sabah", "öğle", "akşam", "gece", "zaman", "saat", "dakika", "saniye", "gün", "yıl",
+            "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on",
+            "yazılım", "kod", "ekran", "klavye", "mouse", "internet", "web", "oyun", "müzik", "film",
+            "koşmak", "yürümek", "yüzmek", "uçmak", "bakmak", "görmek", "duymak", "bilmek", "sevmek", "gülmek",
+            "hızlı", "yavaş", "güzel", "çirkin", "büyük", "küçük", "uzun", "kısa", "zor", "kolay",
+            "ankara", "istanbul", "izmir", "türkiye", "dünya", "hayat", "rüya", "gerçek", "umut", "başarı"
+        ];
+
+        function getRandomWords(count) {
+            let result = [];
+            for (let i = 0; i < count; i++) {
+                const randomIndex = Math.floor(Math.random() * wordPool.length);
+                result.push(wordPool[randomIndex]);
+            }
+            return result.join(" "); 
+        }
+
+        function loadRecord() {
+            const storedMax = localStorage.getItem('fastTypeMaxWPM');
+            if (storedMax) {
+                maxWpmTag.innerText = storedMax;
+            }
+        }
+
+        function loadParagraph() {
+            const randomText = getRandomWords(100);
+            typingText.innerHTML = "";
+            randomText.split("").forEach(char => {
+                let span = `<span>${char}</span>`;
+                typingText.innerHTML += span;
+            });
+            
+            typingText.querySelectorAll("span")[0].classList.add("active");
+            loadRecord();
+
+            clearInterval(timer);
+            timeLeft = maxTime;
+            charIndex = mistakes = 0;
+            isTyping = false;
+            inpField.value = "";
+            inpField.disabled = false;
+            timeTag.innerText = timeLeft;
+            wpmTag.innerText = 0;
+            mistakeTag.innerText = 0;
+            
+            typingTextDiv.style.top = "15px";
+            focusInput();
+        }
+
+        function focusInput() {
+            inpField.focus();
+        }
+
+        function scrollText(characters) {
+            if (charIndex < characters.length) {
+                let activeSpan = characters[charIndex];
+                if (activeSpan.offsetTop > 55) { 
+                    let newTop = 15 - (activeSpan.offsetTop - 5);
+                    typingTextDiv.style.top = newTop + "px";
+                }
+            }
+        }
+
+        inpField.addEventListener("keydown", (e) => {
+            const characters = typingText.querySelectorAll("span");
+
+            if (!isTyping && timeLeft > 0 && e.key.length === 1) {
+                timer = setInterval(initTimer, 1000);
+                isTyping = true;
+            }
+
+            if (e.key === "Backspace") {
+                if (charIndex > 0) {
+                    if (charIndex < characters.length) characters[charIndex].classList.remove("active");
+                    
+                    charIndex--;
+                    
+                    if (characters[charIndex].classList.contains("incorrect")) {
+                        mistakes--;
+                        mistakeTag.innerText = mistakes;
+                    }
+                    
+                    characters[charIndex].classList.remove("correct", "incorrect");
+                    characters[charIndex].classList.add("active");
+                    
+                    scrollText(characters);
+                }
+                return;
+            }
+
+            if (e.key === " ") {
+                e.preventDefault(); 
+                
+                if (characters[charIndex].innerText === " ") {
+                     characters[charIndex].classList.add("correct");
+                     characters[charIndex].classList.remove("active");
+                     charIndex++;
+                     if (charIndex < characters.length) characters[charIndex].classList.add("active");
+                     scrollText(characters);
+                     return;
+                }
+
+                let nextSpaceIndex = -1;
+                for (let i = charIndex; i < characters.length; i++) {
+                    if (characters[i].innerText === " ") {
+                        nextSpaceIndex = i;
+                        break;
+                    }
+                }
+
+                if (nextSpaceIndex !== -1) {
+                    for (let i = charIndex; i < nextSpaceIndex; i++) {
+                        characters[i].classList.add("incorrect");
+                        mistakes++;
+                    }
+                    mistakeTag.innerText = mistakes;
+
+                    characters[charIndex].classList.remove("active");
+                    charIndex = nextSpaceIndex + 1; 
+                    
+                    if (charIndex < characters.length) {
+                        characters[charIndex].classList.add("active");
+                        scrollText(characters);
+                    }
+                }
+                return;
+            }
+
+            if (e.key.length === 1) {
+                if (charIndex < characters.length && timeLeft > 0) {
+                    let charToType = e.key; 
+
+                    if (characters[charIndex].innerText === charToType) {
+                        characters[charIndex].classList.add("correct");
+                    } else {
+                        mistakes++;
+                        characters[charIndex].classList.add("incorrect");
+                        mistakeTag.innerText = mistakes;
+                    }
+
+                    characters[charIndex].classList.remove("active");
+                    charIndex++;
+
+                    if (charIndex < characters.length) {
+                        characters[charIndex].classList.add("active");
+                        scrollText(characters);
+                    } else {
+                        endGame(); 
+                    }
+                }
+            }
+        });
+
+        inpField.addEventListener("input", () => {
+            inpField.value = "";
+        });
+
+        function endGame() {
+            clearInterval(timer);
+            inpField.disabled = true;
+            
+            let currentWpm = parseInt(wpmTag.innerText);
+            let currentRecord = localStorage.getItem('fastTypeMaxWPM') || 0;
+            
+            if (currentWpm > currentRecord) {
+                localStorage.setItem('fastTypeMaxWPM', currentWpm);
+                maxWpmTag.innerText = currentWpm;
+            }
+        }
+
+        function initTimer() {
+            if (timeLeft > 0) {
+                timeLeft--;
+                timeTag.innerText = timeLeft;
+                
+                let timeElapsed = (maxTime - timeLeft) / 60;
+                let wpm = Math.round(((charIndex - mistakes) / 5) / timeElapsed);
+                wpm = wpm < 0 || !wpm || wpm === Infinity ? 0 : wpm;
+                wpmTag.innerText = wpm;
+
+                if (timeLeft === 0) {
+                    endGame();
+                }
+            } else {
+                endGame();
+            }
+        }
+
+        document.addEventListener("click", focusInput);
+        document.addEventListener("keydown", (e) => {
+            if(e.key === "Tab") {
+                e.preventDefault();
+                loadParagraph();
+            }
+        });
+
+        loadParagraph(); 
+    </script>
+</body>
+</html>
